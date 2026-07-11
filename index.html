@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Interaktív számláló</title>
+
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@300;500;700&display=swap');
+
+    body {
+        margin: 0;
+        font-family: 'Quicksand', sans-serif;
+        overflow-x: hidden;
+        text-align: center;
+        color: #333;
+    }
+
+    .screen {
+        display: none;
+        padding-top: 120px;
+        min-height: 100vh;
+    }
+
+    .active {
+        display: block;
+    }
+
+    #screen1 { background: #ffe8e8; }
+    #screen2 { background: #e8f0ff; }
+    #screen3 { background: #e8ffe8; }
+    #screen4 { background: #fff4e8; }
+    #screen5 { background: #f3e8ff; }
+    #screen6 { background: #ffeef7; }
+
+    h1 {
+        font-size: 3rem;
+        margin-bottom: 20px;
+        font-weight: 700;
+    }
+
+    h2 {
+        font-size: 1.8rem;
+        margin-bottom: 40px;
+        font-weight: 300;
+    }
+
+    button {
+        font-size: 1.8rem;
+        padding: 15px 30px;
+        margin: 20px;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        background: #444;
+        color: white;
+    }
+
+    button:hover {
+        background: #666;
+    }
+
+    .emoji, .heart {
+        position: fixed;
+        top: -50px;
+        font-size: 2.5rem;
+        animation: fall linear infinite;
+        z-index: 999;
+    }
+
+    @keyframes fall {
+        to { transform: translateY(110vh); }
+    }
+
+    form {
+        font-size: 1.3rem;
+        margin-top: 40px;
+    }
+
+    input {
+        font-size: 1.3rem;
+        padding: 8px;
+        margin: 8px;
+        border-radius: 8px;
+        border: none;
+        width: 260px;
+        text-align: center;
+    }
+
+    #submitBtn {
+        display: none;
+        margin-top: 30px;
+    }
+
+    .love-heart {
+        font-size: 5rem;
+        animation: pulse 1.5s infinite;
+        margin-top: 30px;
+    }
+
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.25); }
+        100% { transform: scale(1); }
+    }
+</style>
+</head>
+<body>
+
+<!-- 1. FŐOLDAL -->
+<div id="screen1" class="screen active">
+    <h1 id="days"></h1>
+    <h2>napja nem kaptuk meg a megígért videót</h2>
+    <button onclick="goTo(2)">szomorúvá tesz</button>
+    <button onclick="goTo(2)">ez nem igazság</button>
+</div>
+
+<!-- 2. DILF OLDAL -->
+<div id="screen2" class="screen">
+    <h1>ne aggódj, a férjed véletlenül pont egy harmincas, szimpatikus apuka</h1>
+    <h2>ettől azért jobb valamelyest?</h2>
+    <button onclick="goTo(3)">igen</button>
+    <button onclick="retry()">nem</button>
+    <p id="retryText" style="font-size:1.6rem; margin-top:20px;"></p>
+</div>
+
+<!-- 3. SZÍVECSKÉS OLDAL -->
+<div id="screen3" class="screen">
+    <h1>akkor mit szólsz, ha keresünk egy hasonlóan kedvelt párt?</h1>
+    <h2>(hátha véletlenül ismert emberek lesznek, nem tudhatjuk)</h2>
+
+    <!-- "benne vagyok!" → Google Script értesítés -->
+    <button onclick="sendBenneVagyok()">benne vagyok!</button>
+
+    <button onclick="goTo(5)">én biztos hogy nem</button>
+</div>
+
+<!-- 4. ŰRLAP OLDAL -->
+<div id="screen4" class="screen">
+    <h1>elvárások (a többit intézem :) )</h1>
+
+    <form id="matchForm" onsubmit="sendForm(event)">
+        <input id="minAge" name="minimum_eletkor" type="number" placeholder="Minimum életkor"><br>
+        <input id="maxAge" name="maximum_eletkor" type="number" placeholder="Maximum életkor"><br>
+        <input id="minHeight" name="minimum_magassag" type="number" placeholder="Minimum magasság (cm)"><br>
+        <input id="wish" name="egyeb_ohaj_sohaj" type="text" placeholder="Egyéb óhaj-sóhaj (nem kötelező)"><br>
+
+        <button id="submitBtn" type="submit">csináljuk! :)</button>
+    </form>
+</div>
+
+<!-- 5. VÁRUNK TOVÁBB OLDAL -->
+<div id="screen5" class="screen">
+    <h1>akkor várjuk tovább a videót</h1>
+    <h2 id="days2"></h2>
+
+    <div class="love-heart">❤️</div>
+    <h2 style="font-size:2.2rem;">Szeretlek</h2>
+</div>
+
+<!-- 6. SZERETLEK OLDAL -->
+<div id="screen6" class="screen">
+    <div class="love-heart">❤️</div>
+    <h1>Szeretlek</h1>
+</div>
+
+<script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyyolzVwEUneJbATF30muIkG7rTk0FXX_0BgmRkXmraSuweve8gt3Dv1e8GCX30z1ICmg/exec";  
+
+    function goTo(n) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById('screen' + n).classList.add('active');
+    }
+
+    function updateDays() {
+        const startDate = new Date("2026-02-20");
+        const today = new Date();
+        const diffTime = today - startDate;
+        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+        document.getElementById("days").innerText = diffDays;
+        document.getElementById("days2").innerText = diffDays + " napja";
+    }
+    updateDays();
+
+    /* Csak az első oldalon síró emoji */
+    function createEmoji() {
+        if (!document.getElementById("screen1").classList.contains("active")) return;
+        const emoji = document.createElement("div");
+        emoji.classList.add("emoji");
+        emoji.innerText = "😭";
+        emoji.style.left = Math.random() * 100 + "vw";
+        emoji.style.animationDuration = (Math.random() * 3 + 3) + "s";
+        document.body.appendChild(emoji);
+        setTimeout(() => emoji.remove(), 7000);
+    }
+    setInterval(createEmoji, 300);
+
+    /* Minden más oldalon szívecske-eső */
+    function createHeart() {
+        if (document.getElementById("screen1").classList.contains("active")) return;
+        const heart = document.createElement("div");
+        heart.classList.add("heart");
+        heart.innerText = "❤️";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.animationDuration = (Math.random() * 3 + 3) + "s";
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 7000);
+    }
+    setInterval(createHeart, 400);
+
+    function retry() {
+        const t = document.getElementById("retryText");
+        t.innerText = "😭 ezt nem hiszem el, próbáld újra";
+        setTimeout(() => t.innerText = "", 3000);
+    }
+
+    // csak a három számmező kötelező
+    const fields = ["minAge", "maxAge", "minHeight"];
+
+    fields.forEach(id => {
+        document.getElementById(id).addEventListener("input", checkForm);
+    });
+
+    function checkForm() {
+        const allFilled = fields.every(id => document.getElementById(id).value.trim() !== "");
+        document.getElementById("submitBtn").style.display = allFilled ? "inline-block" : "none";
+    }
+
+    /* "benne vagyok!" értesítés */
+    function sendBenneVagyok() {
+        fetch(SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({
+                action: "benne_vagyok",
+                timestamp: new Date().toLocaleString()
+            })
+        });
+        goTo(5);
+    }
+
+    /* Űrlap elküldése */
+    function sendForm(event) {
+        event.preventDefault();
+
+        fetch(SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({
+                minimum_eletkor: document.getElementById("minAge").value,
+                maximum_eletkor: document.getElementById("maxAge").value,
+                minimum_magassag: document.getElementById("minHeight").value,
+                egyeb_ohaj_sohaj: document.getElementById("wish").value
+            })
+        });
+
+        goTo(6);
+    }
+</script>
+
+</body>
+</html>
